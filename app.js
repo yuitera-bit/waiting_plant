@@ -5,6 +5,11 @@ const PREVIEW_ENABLED = true;
   'use strict';
   const plants = ['チューリップ', 'ひまわり', 'マーガレット', 'クローバー', 'サボテン', '食虫植物', '謎のきのこ', '正体不明の幻の植物'];
   const names = 'しげる みのり 葉子 芽衣 美花 美咲 穂乃香 つぼみ たね蔵 陽鞠 みどり わかば 葉月 はな 菜々子 土屋 種田 日向 翔陽 植田 草野 花田'.split(' ');
+  const emptyPotLines = [
+    'まだ誰も住んでいません。', '入居者募集中です。', 'ただいま空室です。', '土ですが、何か？',
+    'まだ業務開始前です。', 'まずは種を植えてください。', '鉢にもプライバシーがあります。',
+    '現時点ではただの土です。', '植物はまだ出勤していません。', 'お待ちしております。植物も。'
+  ];
   const renameLines = [
     '今日からその名前でいきます。', 'まあ、名前なんて何でもいいけどね。', '改名の手続き、簡単だね。',
     '前の名前も嫌いじゃなかったよ。', '名付け親ってこと？', '履歴書、書き直しだな。',
@@ -176,7 +181,10 @@ const PREVIEW_ENABLED = true;
     if (label && name) writeTag(label, name);
   }
 
-  function speak(line) { $('speech').textContent = line; }
+  function speak(line) {
+    $('speech').hidden = !line;
+    $('speech').textContent = line;
+  }
 
   function reaction(className, spark) {
     clearTimeout(artTimer);
@@ -267,8 +275,8 @@ const PREVIEW_ENABLED = true;
     expression = 'calm';
     document.body.dataset.screen = 'start';
     draw();
-    speech = { decks: {} };
-    showLine('idle');
+    speech = { decks: {}, line: '' };
+    speak('');
   }
 
   function tick(animate = true) {
@@ -598,6 +606,13 @@ const PREVIEW_ENABLED = true;
 
   function tapPlant(onPlant, wakeLine) {
     if (result || letter) return;
+    if (!session) {
+      if (onPlant) {
+        speech.line = pick(emptyPotLines.filter(line => line !== speech.line));
+        speak(speech.line);
+      }
+      return;
+    }
     if (asleep() && !onPlant) return;
     if (session && onPlant) {
       session.lastTap = now();
@@ -634,9 +649,7 @@ const PREVIEW_ENABLED = true;
     if (letter) { letter = null; $('letterDialog').close(); }
     if (stored && localDay(stored.started) !== localDay(now())) leaveLetter(stored);
     else if (stored) run(stored,true);
-    else if (!session && !result && speech.line) {
-      if (now() - speech.shownAt >= 60000) showLine('idle');
-    } else if (!result) startScreen();
+    else if (!result && (session || speech.line === undefined)) startScreen();
   }
 
   document.addEventListener('visibilitychange',resume);
