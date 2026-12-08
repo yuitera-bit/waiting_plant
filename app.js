@@ -105,6 +105,10 @@ const PREVIEW_ENABLED = true;
       const raw = localStorage.getItem(key);
       if (!raw) return null;
       const candidate = JSON.parse(raw);
+      // An unread letter from v1.0 keeps its original template and signature.
+      if (candidate?.kind === 'letter' && typeof candidate.body === 'string') {
+        candidate.body = candidate.body.replace('\u307c\u304fも予定がありますので', '次の予定がありますので');
+      }
       if (candidate?.kind === 'letter' && typeof candidate.name === 'string' && letterBodies.includes(candidate.body)) return candidate;
       if (Number.isSafeInteger(candidate?.started) && candidate.started > 0 &&
           Number.isInteger(candidate.plant) && candidate.plant >= 0 && candidate.plant < plants.length) return candidate;
@@ -231,21 +235,29 @@ const PREVIEW_ENABLED = true;
         return;
       }
     }
-    const lines = LINES[category];
-    const eligible = category === 'growth' ? growthLinesFor(stage) : lines;
-    let deck = speech.decks[category] || [];
+    const group = category === 'tap' ? chooseTapGroup(Math.random()) : null;
+    const deckKey = group ? 'tap-' + group : category;
+    let lines = group ? tapGroups[group] : LINES[category];
+    let eligible = (category === 'growth' ? growthLinesFor(stage) : lines)
+      .filter(line => suitableLine(line,session.plant,stage,elapsed()));
+    if (!eligible.length) {
+      lines = tapGroups.A;
+      eligible = lines.filter(line => suitableLine(line,session.plant,stage,elapsed()));
+    }
+    let deck = speech.decks[deckKey] || [];
     if (!deck.some(index => eligible.includes(lines[index]))) {
       deck = lines.map((_, index) => index);
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
-      // At a cycle boundary prefer a different first card.
-      if (eligible.length > 1 && lines[deck[0]] === speech.line) deck.push(deck.shift());
-      speech.decks[category] = deck;
+      speech.decks[deckKey] = deck;
     }
-    const position = deck.findIndex(index => eligible.includes(lines[index]));
+    const last = (speech.lastByDeck ||= {})[deckKey];
+    let position = deck.findIndex(i => eligible.includes(lines[i]) && lines[i] !== last && lines[i] !== speech.line);
+    if (position < 0) position = deck.findIndex(i => eligible.includes(lines[i]));
     const [index] = deck.splice(position, 1);
+    speech.lastByDeck[deckKey] = lines[index];
     displayLine(lines[index], category);
   }
 
@@ -346,6 +358,10 @@ const PREVIEW_ENABLED = true;
     else if (asleep() && now() >= session.napUntil) wake(session.napUntil);
     session.stage = stage;
     speech = session.speech || { decks: {} };
+    if (speech.line && (/\u307c\u304f|\u50d5|\u30dc\u30af/.test(speech.line) ||
+        !suitableLine(speech.line,session.plant,stage,elapsed()))) speech.line = '';
+    if (session.candidSeen) session.candidSeen = session.candidSeen.map(line =>
+      line.replace('実は\u307c\u304f、','実は、').replace('\u307c\u304fを育てる','この鉢を育てる'));
     if (returning) nextExpression(); else { expression = 'calm'; draw(); }
     if (!document.hidden) {
       if (stage !== previousStage && ['ufo','rename','wake'].includes(speech.category) && now() - speech.shownAt < 10000) {
@@ -376,7 +392,7 @@ const PREVIEW_ENABLED = true;
     if (!session) return;
     const seconds = elapsed();
     const finalStage = stageAt(seconds);
-    const goodbye = LINES.goodbye[finalStage];
+    const goodbye = farewellFor(session.plant, finalStage);
     result = {name: session.name, plant: session.plant, seconds, stage: finalStage, goodbye, taps: session.taps || 0, endedAt: now(), comment: pick(cardComments)};
     clearTimers();
     persist(null);
@@ -620,7 +636,8 @@ const PREVIEW_ENABLED = true;
       if (asleep()) {
         expression = 'happy';
         wake();
-        displayLine(wakeLine || pick(wakeLines), 'wake');
+        const available = wakeLines.filter(line => suitableLine(line,session.plant,stage,elapsed()));
+        displayLine(available.includes(wakeLine) ? wakeLine : pick(available.filter(line => line !== speech.line)), 'wake');
         reaction('is-tapped', '');
         queueExpression();
         return;
