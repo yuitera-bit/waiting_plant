@@ -53,3 +53,5 @@ body[data-screen=end] .page-ending,body:not([data-screen=end]) footer{display:no
   body[data-screen=grow] .intro{padding:10px 0}
   body[data-screen=grow] main{max-width:min(700px,76svh)}
 }
+
+body[data-screen=start] .intro p{display:none}
