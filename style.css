@@ -27,3 +27,29 @@ body[data-screen=grow] #nameTag{display:block}
 #letterDialog{width:min(89vw,390px);background:repeating-linear-gradient(0deg,#f8f1de,#f8f1de 3px,#f7efdd 4px);font-family:var(--serif);border-color:#d3c8ac}#letterBody{white-space:pre-line}#signature{text-align:right}#fileLetter{display:block;margin:18px auto 0}
 
 .is-hidden #scene::after{animation-play-state:paused!important}
+
+/* A small colophon in the page flow, not a fixed footer. */
+.page-ending{color:#798365;margin:clamp(32px,5.5svh,48px) auto 0;padding-bottom:max(14px,env(safe-area-inset-bottom));pointer-events:none}
+.sprout-rule{display:flex;align-items:center;justify-content:center;gap:10px;color:#9aa388}
+.sprout-rule::before,.sprout-rule::after{content:"";width:28px;height:1px;background:currentColor;opacity:.65}
+.sprout-rule svg{display:block;width:20px;height:20px}
+.page-ending p{font:500 13px/1.5 var(--serif);letter-spacing:.12em;margin:5px 0 0}
+body[data-screen=start] .page-ending{margin-top:16px}
+body[data-screen=end] .page-ending,body:not([data-screen=end]) footer{display:none}
+@media(max-width:600px) and (max-height:690px){
+  body[data-screen=start] .intro{padding:14px 0 12px}
+  .action{padding-top:14px}
+  .page-ending{margin-top:22px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  body[data-screen=start] .page-ending{margin-top:8px}
+}
+@media(max-width:600px) and (min-height:620px) and (max-height:690px){
+  body[data-screen=grow] .page-ending{margin-top:40px}
+}
+@media(max-width:600px) and (max-height:619px){
+  body:not([data-screen=end]) #scene{height:32svh;min-height:164px}
+  body[data-screen=grow] .intro{padding:6px 0}
+}
+@media(min-width:700px) and (max-height:820px){
+  body[data-screen=grow] .intro{padding:10px 0}
+  body[data-screen=grow] main{max-width:min(700px,76svh)}
+}

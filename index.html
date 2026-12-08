@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f5ec"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="花報は寝て待て"><title>花報は寝て待て｜待てば鉢路の芽吹きあり。</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=quiet-garden">
+<meta name="apple-mobile-web-app-title" content="花報は寝て待て"><title>花報は寝て待て｜待てば鉢路の芽吹きあり。</title><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=page-ending">
 <script defer src="lines.js?v=dialogue-2"></script><script defer src="art.js"></script><script defer src="visitors.js?v=dialogue-2"></script><script defer src="card.js"></script><script defer src="app.js?v=dialogue-2"></script><script defer src="ui.js"></script>
 </head>
 <body data-screen="start">
@@ -20,6 +20,10 @@
 <div class="startOnly action"><button class="primary" id="start"><svg><use href="#leaf"/></svg>育てはじめる<svg class="arrow"><use href="#arrow"/></svg></button><p class="note">待っているだけで、すこしずつ育ちます。</p></div>
 <section class="growOnly stats"><div class="statrow"><span>一緒に過ごした時間</span><strong id="elapsed">00:00:00</strong></div><div class="statrow"><b id="stage">種</b><span id="next"></span></div><progress id="progress" max="100" value="0"></progress><button class="secondary" id="end">待ち時間おしまい</button></section>
 <section class="endOnly result"><h2 id="resultName"></h2><div class="resultStats"><span>一緒に過ごした時間 <b id="resultTime"></b></span><span>成長段階 <b id="resultStage"></b></span></div><button class="primary" id="share">共有</button><button id="restart" class="textButton">最初の画面に戻る</button></section>
+<div class="page-ending">
+  <div class="sprout-rule" aria-hidden="true"><svg viewBox="-18 -18 36 36"><path d="M0 14Q3 4 2-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M1 6Q-13 7-15-6Q-4-7 1 6ZM2 1Q0-13 15-14Q16-3 2 1Z" fill="currentColor"/></svg></div>
+  <p>待てば鉢路の芽吹きあり。</p>
+</div>
 <div id="dev" hidden></div>
 </main>
 <footer><span class="footerLeaf">❧</span> KAHOU WA NETE MATE</footer>
@@ -33,7 +37,6 @@
 <p>5分ほどで芽が出ます。水やりも、肥料も、植物に関する専門知識も必要ありません。ただ待つだけです。</p>
 <p>たまには植物をつついてみてください。何かしゃべります。別のアプリを開いても大丈夫。同じ日なら、戻ってきたときに待った分だけ育っています。</p>
 <p>用事が済んだら、「待ち時間おしまい」を押してください。育った植物と、あなたの待ち時間を記念に残したり、誰かに共有したりできます。</p>
-<p>なお、立派な植物を育てるために、わざわざ長く待つ必要はありません。</p>
-<p>早く呼ばれるに越したことはないのです。</p>
+<p>なお、立派な植物を育てるために、わざわざ長く待つ必要はありません。待ち時間は、短いに越したことはないのです。</p>
 <form method="dialog"><button class="primary">庭にもどる</button></form></dialog>
 </body></html>
